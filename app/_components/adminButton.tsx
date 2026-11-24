@@ -9,7 +9,7 @@ interface AdminButtonProps {
     initialOpen?: boolean;
 }
 
-function AdminButton({ text = "Admin", width = "45px",initialOpen = true }: AdminButtonProps){
+function AdminButton({ text = "Admin", width = "45px",initialOpen = false }: AdminButtonProps){
   const [isOpen,setOpen] = useState(initialOpen)
   const isExpanded=width=='161px';
 

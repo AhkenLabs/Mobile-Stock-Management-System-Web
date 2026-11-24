@@ -1,11 +1,18 @@
-import React from 'react'
+import React from "react";
+import DashboardShell from "../_components/DashboardShell";
 
-const page = () => {
+const Page = () => {
   return (
-    <div>
-      <h1>Sales Page</h1>
+    <div className="bg-[#6155F508]">
+       <DashboardShell
+        title="Sales Dashboard"
+        instruction="Manage product sales, returns and stock levels."
+      >
+        <h1>TABLE</h1>
+      </DashboardShell>
     </div>
-  )
-}
+  );
+};
 
-export default page
+export default Page;
+

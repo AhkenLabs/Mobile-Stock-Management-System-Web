@@ -1,13 +1,19 @@
 import React from "react";
-import NavigationBar from "../_components/navigationBar";
-import Header from "../_components/DashboardShell";
+import DashboardShell from "../_components/DashboardShell";
 
-const page = () => {
+const Page = () => {
   return (
-    <div className={` bg-[#6155F508]`}>
-      <Header />
+    <div className="bg-[#6155F508]">
+       <DashboardShell
+        title="Inventory Overview"
+        instruction="Monitor stock levels, manage sales, and track product availability."
+      >
+        <h1>TABLE</h1>
+      </DashboardShell>
     </div>
   );
 };
 
-export default page;
+export default Page;
+
+
