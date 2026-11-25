@@ -83,7 +83,6 @@ const SignIn = () => {
           <Button
             type="submit"
             width="w-[400px]"
-            backgroundColor="bg-[#6155F5]"
             text="Sign In"
           />
         </form>

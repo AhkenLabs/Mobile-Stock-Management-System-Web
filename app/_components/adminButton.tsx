@@ -5,13 +5,13 @@ import Logout from "./logout"
 
 interface AdminButtonProps {
     text?: string;
-    width?: '45px' | '161px';
-    initialOpen?: boolean;
+    width?: '45px' | '161px'; //Navigation bar open(admin button width will be 161px) | closed(45px)
+    initialOpen?: boolean; //log out pop-up
 }
 
 function AdminButton({ text = "Admin", width = "45px",initialOpen = false }: AdminButtonProps){
-  const [isOpen,setOpen] = useState(initialOpen)
-  const isExpanded=width=='161px';
+  const [isOpen,setOpen] = useState(initialOpen) //log out pop-up
+  const isExpanded=width=='161px'; //Navigation bar open(admin button width will be 161px)
 
   return (
      <div 
@@ -25,6 +25,7 @@ function AdminButton({ text = "Admin", width = "45px",initialOpen = false }: Adm
         {isExpanded && text &&(
             <p className="font-medium text-[16px] leading-none tracking-normal text-[#050135BD] truncate">{text}</p>
 )}
+{/* log out button opening button  */}
 <button
   onClick={() => setOpen((prev) => !prev)}
   type="button"

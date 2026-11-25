@@ -79,6 +79,7 @@ function DashboardShell({
                 type="button"
                 width="w-[300px]"
                 backgroundColor="bg-[#6155F5]"
+                borderColour="border-[#6155F5]"
                 text={buttonText}
                 onClick={onButtonClick}
               />

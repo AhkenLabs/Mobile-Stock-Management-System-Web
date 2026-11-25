@@ -5,12 +5,18 @@ interface InputBoxProps {
   placeholder?: string;
   width?: string;
   value?: string;
+  label?: string;
   onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }
 
-function InputBox({ type = 'text', placeholder, width,value,onChange }: InputBoxProps) {
+function InputBox({ type = 'text', placeholder, width,value,onChange,label }: InputBoxProps) {
   return (
     <div>
+      {label && (
+        <div className="font-normal not-italic text-[16px] leading-none tracking-normal">
+        {label}
+        </div>
+      )}
       <input type={type} placeholder={placeholder} value={value} onChange={onChange}
       className={`
         ${width}

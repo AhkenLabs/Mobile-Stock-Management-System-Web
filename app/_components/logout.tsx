@@ -16,7 +16,7 @@ function Logout({ role, email }: LogoutProps) {
   }
 
   return (
-    <div className="w-[158px] h-[121px] absolute left-[57px] top-[71px] z-50 bg-[#FFFFFF] border border-[#6155F5]/22 rounded-[10px] p-3 flex flex-col justify-between shadow-md">
+    <div className="absolute top-[71px] left-[57px] w-[158px] h-[125px] border rounded-[10px] py-4 px-2 flex flex-col gap-[15px] bg-[#FFFFFF] border-1px border-[#6155F538]">
       <p className="w-[140px] h-[45px] flex flex-col">
         <span className="text-[#050135] text-[16px]">{role}</span>
         <span className="text-[#CCCCCC] text-[14px]">{email}</span>
@@ -24,7 +24,7 @@ function Logout({ role, email }: LogoutProps) {
       <Button
         onClick={handleLogout}
         type="button"
-        width="w-[81px]"
+        width="w-[140px]"
         backgroundColor="bg-[#6155F5]"
         text="Logout"
       />
