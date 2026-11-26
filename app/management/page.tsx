@@ -23,13 +23,15 @@ const Page = () => {
       >
         <h1>TABLE</h1>
         {popUp && (
+          <form >
           <PopUp
             text="Add Product"
             height="441px"
             Title="Add New Product"
             Instruction="Enter the product details to add it to inventory."
+            hidepopUp={handleToggle}
           >
-            <div className="flex flex-col items-center justify-center">
+            <div className="flex flex-col items-center justify-center gap-[33px]">
               <InputBox
                 type="text"
                 placeholder="Eg:Samsung A15"
@@ -39,19 +41,20 @@ const Page = () => {
               <div className="flex gap-[33px]">
                 <InputBox
                   type="text"
-                  placeholder="Eg:Samsung A15"
+                  placeholder="Eg:12"
                   width="w-[314px]"
                   label="Quantity"
                 />
                 <InputBox
                   type="text"
-                  placeholder="Eg:Samsung A15"
+                  placeholder="Eg:35000"
                   width="w-[314px]"
                   label="Price"
                 />
               </div>
             </div>
           </PopUp>
+        </form>
         )}
       </DashboardShell>
     </div>

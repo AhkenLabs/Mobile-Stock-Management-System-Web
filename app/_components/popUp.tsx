@@ -9,22 +9,27 @@ interface popUpProps {
   Title: string;
   Instruction: string;
   text: string;
+  hidepopUp?: () => void;
 }
 
-function PopUp({ height = "100%", children, Title, Instruction, text }: popUpProps) {
+function PopUp({ height = "auto", children, Title, Instruction, text,hidepopUp }: popUpProps) {
   return (
     <div
       style={{ height: height }}
-      className="absolute w-[777px] top-[291.5px] left-[601.5px] rotate-0 opacity-100 border border-solid border-[#6155F51A] rounded-[50px] bg-[#FFFFFF] shadow-[inset_0px_4px_4px_0px_#00000040]"
+      className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[777px] px-[57.5px] py-[46.5px] flex flex-col justify-between gap-6 border border-solid border-[#6155F51A] rounded-[50px] bg-[#FFFFFF] shadow-[inset_0px_4px_4px_0px_#00000040]"
     >
-      <div className="absolute top-[46.5px] left-[57.5px] rotate-0 opacity-100">
+      {/* Top: Description */}
+      <div className="w-full">
         <Description Main={Title} Instruction={Instruction} />
       </div>
 
-      {children}
+      {/* Middle: Centered Children */}
+      <div className="w-full flex flex-col items-center justify-center my-auto">
+        {children}
+      </div>
 
-      <div className="absolute top-[353.5px] left-[409px]  flex gap-4.5">
-
+      {/* Bottom: Action Buttons */}
+      <div className="w-full flex justify-end gap-[18px]">
         <Button
           type="button"
           width="w-[116px]"
@@ -32,6 +37,7 @@ function PopUp({ height = "100%", children, Title, Instruction, text }: popUpPro
           backgroundColor="bg-[#00000033]"
           borderColour="border-[#050135]"
           textColour="text-[#050135]"
+          onClick={hidepopUp}
         />
 
         <Button
@@ -42,7 +48,6 @@ function PopUp({ height = "100%", children, Title, Instruction, text }: popUpPro
           borderColour="border-[#03991C]"
         />
       </div>
-
     </div>
   )
 }
