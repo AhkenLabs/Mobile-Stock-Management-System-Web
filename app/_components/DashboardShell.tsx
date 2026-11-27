@@ -54,7 +54,7 @@ function DashboardShell({
           </button>
 
           {/* Search bar */}
-          <div className="flex h-12 w-full max-w-[732px] items-center gap-2 rounded-[15px] border border-[#000000]/18 bg-[#FFFFFF] px-3">
+          <div className="flex h-12 w-full max-w-183 items-center gap-2 rounded-[15px] border border-[#000000]/18 bg-[#FFFFFF] px-3">
             <img className="h-5 w-5" src="/Search.png" alt="search" />
             <input
               className="w-full bg-transparent text-[14px] text-[#050135] outline-none"

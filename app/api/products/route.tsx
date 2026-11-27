@@ -1,7 +1,7 @@
 // app/api/products/route.ts
 
 import { NextResponse } from "next/server";
-import { promises as fs } from "fs";
+import { promises as fs } from "fs";  //to reade,write and update the file ,creating new folder
 import path from "path";
 
 const filePath = path.join(process.cwd(), "data", "products.json");
@@ -35,7 +35,7 @@ export async function POST(request: Request) {
 
     if (
       !product.Product_name ||
-      !product.Quantity ||
+      product.Quantity === undefined || product.Quantity === null || product.Quantity < 0||
       !product.Price
     ) {
       return NextResponse.json(
@@ -60,11 +60,13 @@ export async function POST(request: Request) {
       products = [];
     }
 
-    // Add the new product
-    products.push({
+    // Add the new product (with generated id)
+    const newProduct = {
       id: crypto.randomUUID(),
       ...product,
-    });
+    };
+
+    products.push(newProduct);
 
     // Save all products back into the JSON file
     await fs.writeFile(
@@ -76,7 +78,7 @@ export async function POST(request: Request) {
     return NextResponse.json({
       status: "success",
       message: "Product saved successfully",
-      data: product,
+      data: newProduct,
     });
   } catch (error) {
     console.error(error);

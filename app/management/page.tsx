@@ -3,6 +3,8 @@ import { ChangeEvent, FormEvent, useState } from "react";
 import PopUp from "../_components/popUp";
 import DashboardShell from "../_components/DashboardShell";
 import InputBox from "../_components/inputbox";
+import Table from "../_components/table";
+import Managementtable from "../_components/managementtable";
 
 // Add new product button default stage
 const isclicked = false;
@@ -69,7 +71,8 @@ const Page = () => {
         buttonText="Add New Product +"
         onButtonClick={handleToggle} //Add new product button
       >
-        <h1>TABLE</h1>
+        {/* Product Table */}
+        <Managementtable/>
         {popUp && (
           // product details
           <form onSubmit={submitHandler}>
@@ -90,7 +93,7 @@ const Page = () => {
                   value={fields.Product_name}
                   onChange={changeHandler}
                 />
-                <div className="flex gap-[33px]">
+                <div className="flex gap-8.25">
                   <InputBox
                     name="Quantity"
                     type="text"
