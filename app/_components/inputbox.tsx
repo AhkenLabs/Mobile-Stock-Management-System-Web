@@ -3,13 +3,14 @@ import React from 'react';
 interface InputBoxProps {
   type?: React.HTMLInputTypeAttribute;
   placeholder?: string;
+  name?:string;
   width?: string;
-  value?: string;
+  value?: string | number;
   label?: string;
   onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }
 
-function InputBox({ type = 'text', placeholder, width,value,onChange,label }: InputBoxProps) {
+function InputBox({ type = 'text', placeholder, width,value,onChange,label,name }: InputBoxProps) {
   return (
     <div>
       {label && (
@@ -17,7 +18,7 @@ function InputBox({ type = 'text', placeholder, width,value,onChange,label }: In
         {label}
         </div>
       )}
-      <input type={type} placeholder={placeholder} value={value} onChange={onChange}
+      <input type={type} placeholder={placeholder} value={value} onChange={onChange} name={name}
       className={`
         ${width}
         h-10.5

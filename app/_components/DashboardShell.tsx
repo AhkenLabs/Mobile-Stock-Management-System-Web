@@ -76,7 +76,7 @@ function DashboardShell({
           {buttonText && (
             <div className="mt-6 flex justify-end">
               <Button
-                type="button"
+                type="submit"
                 width="w-[300px]"
                 backgroundColor="bg-[#6155F5]"
                 borderColour="border-[#6155F5]"
