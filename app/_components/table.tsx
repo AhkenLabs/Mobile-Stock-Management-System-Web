@@ -35,7 +35,7 @@ function  Table ({columns,rows,className = ""}:Tableprops) {
     </tr>
   </thead>
 
-  <tbody className="divide-y divide-slate-100 text-m text-slate-800">
+  <tbody className="divide-y divide-slate-100 text-m text-slate-800 text-center">
           {visibleRows.map((row) => (
             <tr key={row.id} className="transition-colors hover:bg-slate-50/80">
               {columns.map((col, cellIndex) => (

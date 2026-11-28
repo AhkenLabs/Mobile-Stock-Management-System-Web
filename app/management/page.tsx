@@ -18,13 +18,13 @@ const Page = () => {
   // Product Details
   type ProductFields = {
     Product_name: string;
-    Quantity: number;
+    Initial_Stock: number;
     Price: string;
   };
 
   const [fields, setfields] = useState<ProductFields>({
     Product_name: "",
-    Quantity: 0,
+    Initial_Stock: 0,
     Price: "",
   });
 
@@ -56,7 +56,7 @@ const Page = () => {
 
     setfields({
       Product_name: "",
-      Quantity: 0,
+      Initial_Stock: 0,
       Price: "",
     });
 
@@ -95,12 +95,12 @@ const Page = () => {
                 />
                 <div className="flex gap-8.25">
                   <InputBox
-                    name="Quantity"
+                    name="Initial_Stock"
                     type="text"
                     placeholder="Eg:12"
                     width="w-[314px]"
                     label="Quantity"
-                    value={fields.Quantity}
+                    value={fields.Initial_Stock}
                     onChange={changeHandler}
                   />
                   <InputBox

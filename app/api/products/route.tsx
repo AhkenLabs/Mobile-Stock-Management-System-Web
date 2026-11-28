@@ -1,15 +1,17 @@
 // app/api/products/route.ts
 
 import { NextResponse } from "next/server";
-import { promises as fs } from "fs";  //to reade,write and update the file ,creating new folder
+import { promises as fs } from "fs"; //to reade,write and update the file ,creating new folder
 import path from "path";
 
 const filePath = path.join(process.cwd(), "data", "products.json");
 
 type Product = {
   Product_name: string;
-  Quantity: number;
-  Price: string;
+  Initial_Stock: number;
+  Current_Stock?: number;
+  Price: number;
+  Status?: string;
 };
 
 export async function GET() {
@@ -31,11 +33,35 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
+    // declared current stock == initail stock when product added
     const product: Product = await request.json();
+    const initialQty = Number(product.Initial_Stock);
+    const currentQty =
+      product.Current_Stock !== undefined && product.Current_Stock !== null
+        ? Number(product.Current_Stock)
+        : initialQty;
 
+    // Stock status
+    function getStockStatus(
+      count: number,
+    ): "Out of Stock" | "Low Stock" | "In Stock" {
+      if (count <= 0) {
+        return "Out of Stock";
+      }
+      if (count < 3) {
+        return "Low Stock";
+      }
+      return "In Stock";
+    }
+    const derivedStatus =
+      product.Status && product.Status.trim() !== ""
+        ? product.Status
+        : getStockStatus(currentQty);
     if (
       !product.Product_name ||
-      product.Quantity === undefined || product.Quantity === null || product.Quantity < 0||
+      product.Initial_Stock === undefined ||
+      product.Initial_Stock === null ||
+      product.Initial_Stock < 0 ||
       !product.Price
     ) {
       return NextResponse.json(
@@ -43,7 +69,7 @@ export async function POST(request: Request) {
           status: "error",
           message: "All fields are required",
         },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -69,11 +95,7 @@ export async function POST(request: Request) {
     products.push(newProduct);
 
     // Save all products back into the JSON file
-    await fs.writeFile(
-      filePath,
-      JSON.stringify(products, null, 2),
-      "utf-8"
-    );
+    await fs.writeFile(filePath, JSON.stringify(products, null, 2), "utf-8");
 
     return NextResponse.json({
       status: "success",
@@ -88,7 +110,16 @@ export async function POST(request: Request) {
         status: "error",
         message: "Failed to save product",
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
+}
+
+export async function PUT(request: Request) {
+  
+}
+
+
+export async function DELETE(request: Request) {
+  
 }

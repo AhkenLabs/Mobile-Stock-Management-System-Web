@@ -2,12 +2,16 @@
 
 import React, { useEffect, useState } from "react";
 import Table, { Columnsprops, Rowprops } from "./table";
+import PopUp from "./popUp";
+import InputBox from "./inputbox";
 
 interface JsonProduct {
   id: string;
   Product_name: string;
-  Quantity: string | number;
-  Price: string | number;
+  Initial_Stock: number;
+  Current_Stock?: number;
+  Price: number;
+  Status?: string;
 }
 
 interface ProductsApiResponse {
@@ -15,60 +19,229 @@ interface ProductsApiResponse {
   data?: JsonProduct[];
 }
 
+type ProductColumnKey =
+  | "Product_name"
+  | "Initial_Stock"
+  | "Current_Stock"
+  | "Price"
+  | "Actions"
+  | "Status";
+
+interface ProductTableColumn extends Columnsprops {
+  key: ProductColumnKey;
+}
+
+function getCellValue(
+  item: JsonProduct,
+  key: ProductColumnKey,
+  handleDelete: (id: string) => void,
+  handleEdit: (id: string) => void
+): React.ReactNode {
+  const initialStock = Number(item.Initial_Stock);
+  const currentStock =
+    item.Current_Stock !== undefined
+      ? Number(item.Current_Stock)
+      : initialStock;
+
+  switch (key) {
+    case "Product_name":
+      return item.Product_name;
+
+    case "Initial_Stock":
+      return initialStock;
+
+    case "Current_Stock":
+      return currentStock;
+
+    case "Price":
+      return Number(item.Price).toLocaleString("en-US");
+
+    case "Status":
+      return item.Status ?? "Active";
+
+    case "Actions":
+      return (
+        <div className="flex justify-center items-center gap-2">
+          <button
+            className="transition-transform duration-150 hover:scale-[1.02] active:scale-95"
+            type="button"
+            onClick={() => handleDelete(item.id)}
+          >
+            <img src="/delete.png" alt="Delete product" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleEdit(item.id)}
+            className="w-5 h-5 transition-transform duration-150 hover:scale-[1.02] active:scale-95"
+          >
+            <img src="/edit.png" alt="Edit product" />
+          </button>
+        </div>
+      );
+
+    default:
+      return null;
+  }
+}
+
 function ManagementTable() {
   const [rows, setRows] = useState<Rowprops[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const columns: Columnsprops[] = [
-    { Header: "Product Name" },
-    { Header: "Initial Stock Count" },
-    { Header: "Price" },
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [isEditOpen, setIsEditOpen] = useState(false);
+
+  const [selectedProductId, setSelectedProductId] = useState<
+    string | null
+  >(null);
+
+  const activeColumns: ProductTableColumn[] = [
+    { key: "Product_name", Header: "Product Name" },
+    { key: "Initial_Stock", Header: "Initial Stock Count" },
+    { key: "Current_Stock", Header: "Current Stock Count" },
+    { key: "Price", Header: "Price" },
+    { key: "Actions", Header: "Actions" },
   ];
+
+  const handleDelete = (id: string) => {
+    setSelectedProductId(id);
+    setIsDeleteOpen(true);
+  };
+
+  const handleEdit = (id: string) => {
+    setSelectedProductId(id);
+    setIsEditOpen(true);
+  };
+
+  const closeDeletePopup = () => {
+    setIsDeleteOpen(false);
+    setSelectedProductId(null);
+  };
+
+  const closeEditPopup = () => {
+    setIsEditOpen(false);
+    setSelectedProductId(null);
+  };
 
   useEffect(() => {
     async function loadProducts() {
       try {
         setError(null);
+
         const res = await fetch("/api/products");
+
         if (!res.ok) {
-          throw new Error(`Failed to fetch products (${res.status})`);
+          throw new Error(
+            `Failed to fetch products (${res.status})`
+          );
         }
 
         const result: ProductsApiResponse = await res.json();
-        const items = Array.isArray(result.data) ? result.data : [];
+        const items = Array.isArray(result.data)
+          ? result.data
+          : [];
 
         const mappedRows: Rowprops[] = items.map((item) => ({
           id: item.id,
-          data: [
-            item.Product_name,
-            Number(item.Quantity),
-            Number(item.Price).toLocaleString("en-US"),
-          ],
+          data: activeColumns.map((column) =>
+            getCellValue(
+              item,
+              column.key,
+              handleDelete,
+              handleEdit
+            )
+          ),
         }));
 
         setRows(mappedRows);
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Could not load products");
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Could not load products"
+        );
       } finally {
         setLoading(false);
       }
     }
 
     loadProducts();
-  }, []);
+    
+  }, []); //want to change sencond parameter to rerender the management table after CRUD operstions
 
   if (loading) {
-    return <div className="p-8 text-sm text-slate-500">Loading products...</div>;
+    return (
+      <div className="p-8 text-sm text-slate-500">
+        Loading products...
+      </div>
+    );
   }
 
   if (error) {
-    return <div className="p-8 text-sm text-red-600">{error}</div>;
+    return (
+      <div className="p-8 text-sm text-red-600">
+        {error}
+      </div>
+    );
   }
 
   return (
     <div>
-      <Table columns={columns} rows={rows} />
+      <Table columns={activeColumns} rows={rows} />
+
+      {isDeleteOpen && (
+        <PopUp
+          text="Delete"
+          height="262px"
+          Title="Delete Product"
+          Instruction="This removes product and stock details"
+          hidepopUp={closeDeletePopup}
+        />
+      )}
+
+      {isEditOpen && (
+        <PopUp
+          text="Save Changes"
+          height="441px"
+          Title="Edit Product"
+          Instruction="Enter the product details to update its inventory."
+          hidepopUp={closeEditPopup}
+        >
+          <div className="flex flex-col items-center justify-center gap-[33px]">
+                          <InputBox
+                            name="Product_name"
+                            type="text"
+                            placeholder="Eg:Samsung A15"
+                            width="w-[660px]"
+                            label="Product Name"
+                            // value={item.Product_name}
+                            // onChange={changeHandler}
+                          />
+                          <div className="flex gap-8.25">
+                            <InputBox
+                              name="Initial_Stock"
+                              type="text"
+                              placeholder="Eg:12"
+                              width="w-[314px]"
+                              label="Quantity"
+                              // value={item.Initial_Stock}
+                              // onChange={changeHandler}
+                            />
+                            <InputBox
+                              name="Price"
+                              type="text"
+                              placeholder="Eg:35000"
+                              width="w-[314px]"
+                              label="Price"
+                              // value={item.Price}
+                              // onChange={changeHandler}
+                            />
+                          </div>
+                        </div>
+        </PopUp>
+      )}
     </div>
   );
 }
