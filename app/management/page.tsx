@@ -83,7 +83,7 @@ const Page = () => {
               Instruction="Enter the product details to add it to inventory."
               hidepopUp={handleToggle}
             >
-              <div className="flex flex-col items-center justify-center gap-[33px]">
+              <div className="flex flex-col items-center justify-center gap-8.25">
                 <InputBox
                   name="Product_name"
                   type="text"

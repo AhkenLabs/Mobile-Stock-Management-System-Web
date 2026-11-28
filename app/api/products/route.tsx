@@ -7,6 +7,7 @@ import path from "path";
 const filePath = path.join(process.cwd(), "data", "products.json");
 
 type Product = {
+  id?:string;
   Product_name: string;
   Initial_Stock: number;
   Current_Stock?: number;
@@ -116,7 +117,41 @@ export async function POST(request: Request) {
 }
 
 export async function PUT(request: Request) {
-  
+  try{
+    const body: Product = await request.json();
+
+    if(!body.id){
+       return NextResponse.json(
+        {status:"error",message:"Product ID is required"},
+        {status:400}
+       )
+    }
+
+    const fileData =await fs.readFile(filePath,"utf-8");
+    const products: Record<string,unknown>[] = JSON.parse(fileData);
+
+    const index = products.findIndex((item) =>item.id===body.id);
+    if(index===-1){
+      return NextResponse.json(
+        {status:"error",message:"Product not found"},
+        {status:400}
+      );
+    }
+
+    const updatedProduct = products[index];
+    const updatedInitial =
+      body.Initial_Stock !== undefined
+        ? Number(body.Initial_Stock)
+        : Number(updatedProduct.Initial_Stock);
+    
+
+     const updatedCurrent =
+      body.Current_Stock == updatedProduct.Initial_Stock
+        
+     
+  }catch{
+
+  }
 }
 
 
