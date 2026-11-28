@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { ChangeEvent,useEffect, useState } from "react";
 import Table, { Columnsprops, Rowprops } from "./table";
 import PopUp from "./popUp";
 import InputBox from "./inputbox";
@@ -35,7 +35,7 @@ function getCellValue(
   item: JsonProduct,
   key: ProductColumnKey,
   handleDelete: (id: string) => void,
-  handleEdit: (id: string) => void
+  handleEdit: (id: string) => void,
 ): React.ReactNode {
   const initialStock = Number(item.Initial_Stock);
   const currentStock =
@@ -93,9 +93,14 @@ function ManagementTable() {
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
 
-  const [selectedProductId, setSelectedProductId] = useState<
-    string | null
-  >(null);
+  const [selectedProductId, setSelectedProductId] = useState<string | null>(
+    null,
+  );
+  const [editForm, setEditForm] = useState({
+    Product_name: "",
+    Initial_Stock: "",
+    Price: "",
+  });
 
   const activeColumns: ProductTableColumn[] = [
     { key: "Product_name", Header: "Product Name" },
@@ -133,34 +138,23 @@ function ManagementTable() {
         const res = await fetch("/api/products");
 
         if (!res.ok) {
-          throw new Error(
-            `Failed to fetch products (${res.status})`
-          );
+          throw new Error(`Failed to fetch products (${res.status})`);
         }
 
         const result: ProductsApiResponse = await res.json();
-        const items = Array.isArray(result.data)
-          ? result.data
-          : [];
+        const items = Array.isArray(result.data) ? result.data : [];
 
         const mappedRows: Rowprops[] = items.map((item) => ({
           id: item.id,
           data: activeColumns.map((column) =>
-            getCellValue(
-              item,
-              column.key,
-              handleDelete,
-              handleEdit
-            )
+            getCellValue(item, column.key, handleDelete, handleEdit),
           ),
         }));
 
         setRows(mappedRows);
       } catch (err) {
         setError(
-          err instanceof Error
-            ? err.message
-            : "Could not load products"
+          err instanceof Error ? err.message : "Could not load products",
         );
       } finally {
         setLoading(false);
@@ -168,23 +162,47 @@ function ManagementTable() {
     }
 
     loadProducts();
-    
   }, []); //want to change sencond parameter to rerender the management table after CRUD operstions
 
   if (loading) {
     return (
-      <div className="p-8 text-sm text-slate-500">
-        Loading products...
-      </div>
+      <div className="p-8 text-sm text-slate-500">Loading products...</div>
     );
   }
 
   if (error) {
-    return (
-      <div className="p-8 text-sm text-red-600">
-        {error}
-      </div>
-    );
+    return <div className="p-8 text-sm text-red-600">{error}</div>;
+  }
+
+  // Updating Input
+  const changeHandler = (event: ChangeEvent<HTMLInputElement>) => {
+      const { name, value } = event.target;
+      setEditForm((prev) => ({
+        ...prev,
+        [name]: value,
+      }));
+    };
+  // Saving Updated Data
+ async function handleSaveEdit( event:React.FormEvent) {
+  event.preventDefault();
+  if(!selectedProductId) return;
+
+  const res = await fetch("/api/products", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      id: selectedProductId,
+      Product_name: editForm.Product_name,
+      Initial_Stock: editForm.Initial_Stock,
+      Price: editForm.Price,
+    }),
+  });
+  
+  if (!res.ok) {
+    throw new Error(`Failed to update product (${res.status})`);
+  }
+
+  closeEditPopup();
   }
 
   return (
@@ -202,6 +220,7 @@ function ManagementTable() {
       )}
 
       {isEditOpen && (
+        <form onSubmit={handleSaveEdit}>
         <PopUp
           text="Save Changes"
           height="441px"
@@ -209,38 +228,39 @@ function ManagementTable() {
           Instruction="Enter the product details to update its inventory."
           hidepopUp={closeEditPopup}
         >
-          <div className="flex flex-col items-center justify-center gap-8.25">
-                          <InputBox
-                            name="Product_name"
-                            type="text"
-                            placeholder="Eg:Samsung A15"
-                            width="w-[660px]"
-                            label="Product Name"
-                            // value={item.Product_name}
-                            // onChange={changeHandler}
-                          />
-                          <div className="flex gap-8.25">
-                            <InputBox
-                              name="Initial_Stock"
-                              type="text"
-                              placeholder="Eg:12"
-                              width="w-[314px]"
-                              label="Quantity"
-                              // value={item.Initial_Stock}
-                              // onChange={changeHandler}
-                            />
-                            <InputBox
-                              name="Price"
-                              type="text"
-                              placeholder="Eg:35000"
-                              width="w-[314px]"
-                              label="Price"
-                              // value={item.Price}
-                              // onChange={changeHandler}
-                            />
-                          </div>
-                        </div>
+            <div className="flex flex-col items-center justify-center gap-8.25">
+              <InputBox
+                name="Product_name"
+                type="text"
+                placeholder="Eg:Samsung A15"
+                width="w-[660px]"
+                label="Product Name"
+                value={editForm.Product_name}
+                onChange={changeHandler}
+              />
+              <div className="flex gap-8.25">
+                <InputBox
+                  name="Initial_Stock"
+                  type="text"
+                  placeholder="Eg:12"
+                  width="w-[314px]"
+                  label="Quantity"
+                  value={editForm.Initial_Stock}
+                  onChange={changeHandler}
+                />
+                <InputBox
+                  name="Price"
+                  type="text"
+                  placeholder="Eg:35000"
+                  width="w-[314px]"
+                  label="Price"
+                  value={editForm.Price}
+                  onChange={changeHandler}
+                />
+              </div>
+            </div>
         </PopUp>
+        </form>
       )}
     </div>
   );

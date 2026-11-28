@@ -15,6 +15,19 @@ type Product = {
   Status?: string;
 };
 
+// Stock status
+    function getStockStatus(
+      count: number,
+    ): "Out of Stock" | "Low Stock" | "In Stock" {
+      if (count <= 0) {
+        return "Out of Stock";
+      }
+      if (count < 3) {
+        return "Low Stock";
+      }
+      return "In Stock";
+    }
+
 export async function GET() {
   try {
     const fileData = await fs.readFile(filePath, "utf-8");
@@ -42,18 +55,6 @@ export async function POST(request: Request) {
         ? Number(product.Current_Stock)
         : initialQty;
 
-    // Stock status
-    function getStockStatus(
-      count: number,
-    ): "Out of Stock" | "Low Stock" | "In Stock" {
-      if (count <= 0) {
-        return "Out of Stock";
-      }
-      if (count < 3) {
-        return "Low Stock";
-      }
-      return "In Stock";
-    }
     const derivedStatus =
       product.Status && product.Status.trim() !== ""
         ? product.Status
@@ -138,19 +139,58 @@ export async function PUT(request: Request) {
       );
     }
 
-    const updatedProduct = products[index];
+    const existingProduct = products[index];
+
+    const updatedName =
+      body.Product_name !== undefined && body.Product_name.trim() !== ""
+          ? body.Product_name.trim()
+          : String(existingProduct.Product_name ?? "")
+
     const updatedInitial =
       body.Initial_Stock !== undefined
         ? Number(body.Initial_Stock)
-        : Number(updatedProduct.Initial_Stock);
+        : Number(existingProduct.Initial_Stock);
     
 
      const updatedCurrent =
-      body.Current_Stock == updatedProduct.Initial_Stock
+      body.Current_Stock !== undefined
+        ? Number(body.Current_Stock)
+        : Number(updatedInitial);
         
-     
-  }catch{
+     const updatedPrice =
+       body.Price !== undefined
+        ? Number(String(body.Price).replace(/[^0-9.-]/g, ""))
+        : Number(String(existingProduct.Price ?? 0).replace(/[^0-9.-]/g, ""));
+      
+      const nextStatus =
+      body.Status && body.Status.trim() !== ""
+        ? body.Status
+        : getStockStatus(updatedCurrent);
 
+     const updatedProduct = {
+      ...existingProduct,
+      id: body.id,
+      Product_name:updatedName,
+      Initial_Stock: updatedInitial,
+      Current_Stock: updatedCurrent,
+      Price: updatedPrice,
+      // Status: updatedStatus,
+    };
+
+    products[index]=updatedProduct;
+    await fs.writeFile(filePath, JSON.stringify(products, null, 2), "utf-8");
+    return NextResponse.json({
+      status: "success",
+      message: "Product updated successfully",
+      data: updatedProduct,
+    });
+     
+  }catch (error) {
+    console.error(error);
+    return NextResponse.json(
+      { status: "error", message: "Failed to update product" },
+      { status: 500 }
+    );
   }
 }
 

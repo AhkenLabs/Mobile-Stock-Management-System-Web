@@ -1,9 +1,10 @@
 [
   {
     "id": "82e244bd-4306-4e10-81c1-201041310ac1",
-    "Product_name": "asma",
-    "Initial_Stock": "23",
-    "Price": "23254645"
+    "Product_name": "charger",
+    "Initial_Stock": 30,
+    "Price": 30,
+    "Current_Stock": 0
   },
   {
     "id": "8b11678f-6822-4d6a-b539-03bcce5ab9db",
