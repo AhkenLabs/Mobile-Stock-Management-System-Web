@@ -1,5 +1,6 @@
 import React from "react";
 import DashboardShell from "../_components/DashboardShell";
+import HomePageTable from "../_components/HomePageTable";
 
 const Page = () => {
   return (
@@ -8,7 +9,7 @@ const Page = () => {
         title="Inventory Overview"
         instruction="Monitor stock levels, manage sales, and track product availability."
       >
-        <h1>TABLE</h1>
+        <HomePageTable/>
       </DashboardShell>
     </div>
   );

@@ -21,7 +21,8 @@ function AdminButton({ text = "Admin", width = "45px",initialOpen = false }: Adm
         aria-label={text || "Navigation"}>
         <img 
         src="/Admin.png" alt=""
-        className="w-5 h-5"/>
+        className="w-5 h-5 rounded-[25px] hover:bg-[#cfd0d2]"/>
+        
         {isExpanded && text &&(
             <p className="font-medium text-[16px] leading-none tracking-normal text-[#050135BD] truncate">{text}</p>
 )}

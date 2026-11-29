@@ -41,7 +41,7 @@ function DashboardShell({
       <div className="flex flex-1 flex-col">
         {/* Header: w-full stretches cleanly to the right edge */}
         <div className="flex h-15 w-full items-center gap-4 border-[0.5px] border-[#6155F580] bg-[#FFFFFF66] px-5">
-          <button className="cursor-pointer " type="button" onClick={handleToggle}>
+          <button className="flex cursor-pointer items-center justify-center bg-transparent h-12 w-12 rounded-[25px] hover:bg-[#cfd0d2]" type="button" onClick={handleToggle}>
             <img
               src={
                 isOpen

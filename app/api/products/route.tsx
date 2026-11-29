@@ -55,10 +55,8 @@ export async function POST(request: Request) {
         ? Number(product.Current_Stock)
         : initialQty;
 
-    const derivedStatus =
-      product.Status && product.Status.trim() !== ""
-        ? product.Status
-        : getStockStatus(currentQty);
+    const derivedStatus = getStockStatus(currentQty);
+  
     if (
       !product.Product_name ||
       product.Initial_Stock === undefined ||
@@ -92,6 +90,7 @@ export async function POST(request: Request) {
     const newProduct = {
       id: crypto.randomUUID(),
       ...product,
+      Status: derivedStatus,
     };
 
     products.push(newProduct);
@@ -169,7 +168,7 @@ export async function PUT(request: Request) {
 
     const updatedPrice = hasNewPrice ? body.Price : existingProduct.Price;
 
-    const nextStatus =
+    const updatedStatus =
       body.Status && body.Status.trim() !== ""
         ? body.Status
         : getStockStatus(updatedCurrent);
@@ -181,7 +180,7 @@ export async function PUT(request: Request) {
       Initial_Stock: updatedInitial,
       Current_Stock: updatedCurrent,
       Price: updatedPrice,
-      // Status: updatedStatus,
+      Status: updatedStatus,
     };
 
     products[index] = updatedProduct;

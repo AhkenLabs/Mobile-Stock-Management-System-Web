@@ -31,6 +31,7 @@ function NavigationButton({
         rounded-[10px]
         flex items-center justify-center
         top-35.25 left-1.75 opacity-100
+        transition-transform duration-150 hover:scale-[1.02] active:scale-95
         gap-9
         cursor-pointer
         ${
