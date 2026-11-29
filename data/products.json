@@ -1,12 +1,5 @@
 [
   {
-    "id": "82e244bd-4306-4e10-81c1-201041310ac1",
-    "Product_name": "charger",
-    "Initial_Stock": 30,
-    "Price": 30,
-    "Current_Stock": 0
-  },
-  {
     "id": "8b11678f-6822-4d6a-b539-03bcce5ab9db",
     "Product_name": "asma",
     "Initial_Stock": "23",
@@ -15,8 +8,9 @@
   {
     "id": "54a47698-1cf0-4ed2-9df5-77dd3b7fb655",
     "Product_name": "charger",
-    "Initial_Stock": "12",
-    "Price": "40"
+    "Initial_Stock": 13,
+    "Price": 0,
+    "Current_Stock": 13
   },
   {
     "id": "fac8129c-381d-43b7-ad04-e0cdd2f9f292",
@@ -27,20 +21,22 @@
   {
     "id": "52496e0a-127d-4b89-b1ba-b66aaf6e95c7",
     "Product_name": "i pad",
-    "Initial_Stock": "73",
-    "Price": "23900"
+    "Initial_Stock": 74,
+    "Price": 0,
+    "Current_Stock": 74
   },
   {
     "id": "3b6e0b1b-8654-4b29-8c78-7e6a487dbf14",
-    "Product_name": "phone",
-    "Initial_Stock": 0,
-    "Price": "23900",
-    "Quantity": "03"
+    "Product_name": "charger",
+    "Initial_Stock": 137,
+    "Price": 0,
+    "Quantity": "03",
+    "Current_Stock": 137
   },
   {
-    "id": "30a4abd1-3740-480d-b010-4e3b13f3c8b6",
-    "Product_name": "charger",
-    "Initial_Stock": "34",
-    "Price": "2345"
+    "id": "f511b861-0bf0-4239-a466-a6a3a295b8b4",
+    "Product_name": "sara",
+    "Initial_Stock": "3",
+    "Price": "67"
   }
 ]

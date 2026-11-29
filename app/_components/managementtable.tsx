@@ -1,6 +1,6 @@
 "use client";
 
-import React, { ChangeEvent,useEffect, useState } from "react";
+import React, { ChangeEvent, useEffect, useState } from "react";
 import Table, { Columnsprops, Rowprops } from "./table";
 import PopUp from "./popUp";
 import InputBox from "./inputbox";
@@ -102,6 +102,8 @@ function ManagementTable() {
     Price: "",
   });
 
+  const [deleteProduct, setDeleteProduct] = useState({});
+
   const activeColumns: ProductTableColumn[] = [
     { key: "Product_name", Header: "Product Name" },
     { key: "Initial_Stock", Header: "Initial Stock Count" },
@@ -129,38 +131,35 @@ function ManagementTable() {
     setIsEditOpen(false);
     setSelectedProductId(null);
   };
+  async function loadProducts() {
+    try {
+      setError(null);
+
+      const res = await fetch("/api/products");
+
+      if (!res.ok) {
+        throw new Error(`Failed to fetch products (${res.status})`);
+      }
+
+      const result: ProductsApiResponse = await res.json();
+      const items = Array.isArray(result.data) ? result.data : [];
+
+      const mappedRows: Rowprops[] = items.map((item) => ({
+        id: item.id,
+        data: activeColumns.map((column) =>
+          getCellValue(item, column.key, handleDelete, handleEdit),
+        ),
+      }));
+
+      setRows(mappedRows);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not load products");
+    } finally {
+      setLoading(false);
+    }
+  }
 
   useEffect(() => {
-    async function loadProducts() {
-      try {
-        setError(null);
-
-        const res = await fetch("/api/products");
-
-        if (!res.ok) {
-          throw new Error(`Failed to fetch products (${res.status})`);
-        }
-
-        const result: ProductsApiResponse = await res.json();
-        const items = Array.isArray(result.data) ? result.data : [];
-
-        const mappedRows: Rowprops[] = items.map((item) => ({
-          id: item.id,
-          data: activeColumns.map((column) =>
-            getCellValue(item, column.key, handleDelete, handleEdit),
-          ),
-        }));
-
-        setRows(mappedRows);
-      } catch (err) {
-        setError(
-          err instanceof Error ? err.message : "Could not load products",
-        );
-      } finally {
-        setLoading(false);
-      }
-    }
-
     loadProducts();
   }, []); //want to change sencond parameter to rerender the management table after CRUD operstions
 
@@ -176,58 +175,78 @@ function ManagementTable() {
 
   // Updating Input
   const changeHandler = (event: ChangeEvent<HTMLInputElement>) => {
-      const { name, value } = event.target;
-      setEditForm((prev) => ({
-        ...prev,
-        [name]: value,
-      }));
-    };
+    const { name, value } = event.target;
+    setEditForm((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
   // Saving Updated Data
- async function handleSaveEdit( event:React.FormEvent) {
-  event.preventDefault();
-  if(!selectedProductId) return;
+  async function handleSaveEdit(event: React.FormEvent) {
+    event.preventDefault();
+    if (!selectedProductId) return;
 
-  const res = await fetch("/api/products", {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      id: selectedProductId,
-      Product_name: editForm.Product_name,
-      Initial_Stock: editForm.Initial_Stock,
-      Price: editForm.Price,
-    }),
-  });
-  
-  if (!res.ok) {
-    throw new Error(`Failed to update product (${res.status})`);
+    const res = await fetch("/api/products", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        id: selectedProductId,
+        Product_name: editForm.Product_name,
+        Initial_Stock: editForm.Initial_Stock,
+        Price: editForm.Price,
+      }),
+    });
+
+    if (!res.ok) {
+      throw new Error(`Failed to update product (${res.status})`);
+    }
+
+    closeEditPopup();
+    loadProducts();
   }
 
-  closeEditPopup();
-  }
+  // DeleteFuction
+  async function DeleteProduct() {
+    const res = await fetch("/api/products", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        id: selectedProductId,
+      }),
+    });
 
+    if (!res.ok) {
+      throw new Error(`Failed to delete product (${res.status})`);
+    }
+
+    closeDeletePopup();
+    await loadProducts();
+  }
   return (
     <div>
       <Table columns={activeColumns} rows={rows} />
 
       {isDeleteOpen && (
-        <PopUp
-          text="Delete"
-          height="262px"
-          Title="Delete Product"
-          Instruction="This removes product and stock details"
-          hidepopUp={closeDeletePopup}
-        />
+        <form onSubmit={DeleteProduct}>
+          <PopUp
+            text="Delete"
+            height="262px"
+            Title="Delete Product"
+            Instruction="This removes product and stock details"
+            hidepopUp={closeDeletePopup}
+          />
+        </form>
       )}
 
       {isEditOpen && (
         <form onSubmit={handleSaveEdit}>
-        <PopUp
-          text="Save Changes"
-          height="441px"
-          Title="Edit Product"
-          Instruction="Enter the product details to update its inventory."
-          hidepopUp={closeEditPopup}
-        >
+          <PopUp
+            text="Save Changes"
+            height="441px"
+            Title="Edit Product"
+            Instruction="Enter the product details to update its inventory."
+            hidepopUp={closeEditPopup}
+          >
             <div className="flex flex-col items-center justify-center gap-8.25">
               <InputBox
                 name="Product_name"
@@ -259,7 +278,7 @@ function ManagementTable() {
                 />
               </div>
             </div>
-        </PopUp>
+          </PopUp>
         </form>
       )}
     </div>

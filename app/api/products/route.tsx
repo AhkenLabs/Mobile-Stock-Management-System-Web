@@ -7,7 +7,7 @@ import path from "path";
 const filePath = path.join(process.cwd(), "data", "products.json");
 
 type Product = {
-  id?:string;
+  id?: string;
   Product_name: string;
   Initial_Stock: number;
   Current_Stock?: number;
@@ -16,17 +16,17 @@ type Product = {
 };
 
 // Stock status
-    function getStockStatus(
-      count: number,
-    ): "Out of Stock" | "Low Stock" | "In Stock" {
-      if (count <= 0) {
-        return "Out of Stock";
-      }
-      if (count < 3) {
-        return "Low Stock";
-      }
-      return "In Stock";
-    }
+function getStockStatus(
+  count: number,
+): "Out of Stock" | "Low Stock" | "In Stock" {
+  if (count <= 0) {
+    return "Out of Stock";
+  }
+  if (count < 3) {
+    return "Low Stock";
+  }
+  return "In Stock";
+}
 
 export async function GET() {
   try {
@@ -116,26 +116,26 @@ export async function POST(request: Request) {
     );
   }
 }
-
+// Update function
 export async function PUT(request: Request) {
-  try{
+  try {
     const body: Product = await request.json();
 
-    if(!body.id){
-       return NextResponse.json(
-        {status:"error",message:"Product ID is required"},
-        {status:400}
-       )
+    if (!body.id) {
+      return NextResponse.json(
+        { status: "error", message: "Product ID is required" },
+        { status: 400 },
+      );
     }
 
-    const fileData =await fs.readFile(filePath,"utf-8");
-    const products: Record<string,unknown>[] = JSON.parse(fileData);
+    const fileData = await fs.readFile(filePath, "utf-8");
+    const products: Record<string, unknown>[] = JSON.parse(fileData);
 
-    const index = products.findIndex((item) =>item.id===body.id);
-    if(index===-1){
+    const index = products.findIndex((item) => item.id === body.id);
+    if (index === -1) {
       return NextResponse.json(
-        {status:"error",message:"Product not found"},
-        {status:400}
+        { status: "error", message: "Product not found" },
+        { status: 400 },
       );
     }
 
@@ -143,58 +143,104 @@ export async function PUT(request: Request) {
 
     const updatedName =
       body.Product_name !== undefined && body.Product_name.trim() !== ""
-          ? body.Product_name.trim()
-          : String(existingProduct.Product_name ?? "")
+        ? body.Product_name.trim()
+        : String(existingProduct.Product_name ?? "");
 
-    const updatedInitial =
-      body.Initial_Stock !== undefined
-        ? Number(body.Initial_Stock)
-        : Number(existingProduct.Initial_Stock);
-    
+    // declered prev_initial and current to existing product's initial and current count change that into number if it's a string
+    const prevInitial = Number(existingProduct.Initial_Stock ?? 0);
+    const prevCurrent = Number(existingProduct.Current_Stock ?? prevInitial);
 
-     const updatedCurrent =
-      body.Current_Stock !== undefined
-        ? Number(body.Current_Stock)
-        : Number(updatedInitial);
-        
-     const updatedPrice =
-       body.Price !== undefined
-        ? Number(String(body.Price).replace(/[^0-9.-]/g, ""))
-        : Number(String(existingProduct.Price ?? 0).replace(/[^0-9.-]/g, ""));
-      
-      const nextStatus =
+    const hasStockInput =
+      body.Initial_Stock !== undefined &&
+      body.Initial_Stock !== null &&
+      String(body.Initial_Stock).trim() !== "";
+
+    const addedStock = hasStockInput ? Number(body.Initial_Stock) : 0;
+
+    const nextStock = prevCurrent + addedStock;
+
+    const updatedInitial = hasStockInput ? nextStock : prevInitial;
+    const updatedCurrent = nextStock;
+
+    const hasNewPrice =
+      body.Price !== undefined &&
+      body.Price !== null &&
+      String(body.Price).trim() !== "";
+
+    const updatedPrice = hasNewPrice ? body.Price : existingProduct.Price;
+
+    const nextStatus =
       body.Status && body.Status.trim() !== ""
         ? body.Status
         : getStockStatus(updatedCurrent);
 
-     const updatedProduct = {
+    const updatedProduct = {
       ...existingProduct,
       id: body.id,
-      Product_name:updatedName,
+      Product_name: updatedName,
       Initial_Stock: updatedInitial,
       Current_Stock: updatedCurrent,
       Price: updatedPrice,
       // Status: updatedStatus,
     };
 
-    products[index]=updatedProduct;
+    products[index] = updatedProduct;
     await fs.writeFile(filePath, JSON.stringify(products, null, 2), "utf-8");
     return NextResponse.json({
       status: "success",
       message: "Product updated successfully",
       data: updatedProduct,
     });
-     
-  }catch (error) {
+  } catch (error) {
     console.error(error);
     return NextResponse.json(
       { status: "error", message: "Failed to update product" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
 
-
 export async function DELETE(request: Request) {
-  
+  try {
+    const body: Product = await request.json();
+
+    if (!body.id) {
+      return NextResponse.json(
+        { status: "error", message: "Product ID is required" },
+        { status: 400 },
+      );
+    }
+
+    const fileData = await fs.readFile(filePath, "utf-8");
+    const products: Record<string, unknown>[] = JSON.parse(fileData);
+
+    const index = products.findIndex((item) => item.id === body.id);
+    if (index === -1) {
+      return NextResponse.json(
+        { status: "error", message: "Product not found" },
+        { status: 400 },
+      );
+    }
+
+    const deleteProduct = products[index];
+
+    const remainingProducts = products.filter((item, i) => i !== index); //cureent item's index=i
+    await fs.writeFile(
+      filePath,
+      JSON.stringify(remainingProducts, null, 2),
+      "utf-8",
+    );
+
+    return NextResponse.json({
+      status: "success",
+      message: "Product deleted successfully",
+      data: deleteProduct,
+    });
+  } catch (error) {
+    console.error(error);
+    return NextResponse.json(
+      { status: "error", message: "Failed to delete product" },
+      { status: 500 },
+    );
+  }
 }
