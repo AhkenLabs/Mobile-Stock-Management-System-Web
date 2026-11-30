@@ -12,7 +12,8 @@ function NavigationBar({width ='267px', adminWidth = '161px'}:NavigationBarProps
     <nav className={`${width === '45px' ? 'w-11.25' : 'w-66.75'}
         h-256
         bg-[#ffffff66]
-        p-2.5
+        py-8.25
+        px-2.5
         box-content
         border-[0.5px] border-[#6155F580]
       `}>

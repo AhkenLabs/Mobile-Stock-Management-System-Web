@@ -63,7 +63,7 @@ function getCellValue(
       return (
         <div className="flex justify-center items-center gap-2">
           <button
-            className="transition-transform duration-150 hover:scale-[1.02] active:scale-95"
+            className="cursor-pointer transition-transform duration-150 hover:scale-[1.02] active:scale-95"
             type="button"
             onClick={() => handleDelete(item.id)}
           >
@@ -73,7 +73,7 @@ function getCellValue(
           <button
             type="button"
             onClick={() => handleEdit(item.id)}
-            className="w-5 h-5 transition-transform duration-150 hover:scale-[1.02] active:scale-95"
+            className="w-5 h-5 cursor-pointer transition-transform duration-150 hover:scale-[1.02] active:scale-95"
           >
             <img src="/edit.png" alt="Edit product" />
           </button>
@@ -92,17 +92,21 @@ function ManagementTable() {
 
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
-
+  // State : current product's id
   const [selectedProductId, setSelectedProductId] = useState<string | null>(
     null,
   );
+
+  // State: product which belongs to current id
+  const [products,setProducts] = useState<JsonProduct[]>([])
+
   const [editForm, setEditForm] = useState({
     Product_name: "",
     Initial_Stock: "",
     Price: "",
   });
 
-  const [deleteProduct, setDeleteProduct] = useState({});
+  
 
   const activeColumns: ProductTableColumn[] = [
     { key: "Product_name", Header: "Product Name" },
@@ -143,6 +147,7 @@ function ManagementTable() {
 
       const result: ProductsApiResponse = await res.json();
       const items = Array.isArray(result.data) ? result.data : [];
+      setProducts(items);
 
       const mappedRows: Rowprops[] = items.map((item) => ({
         id: item.id,
@@ -158,6 +163,9 @@ function ManagementTable() {
       setLoading(false);
     }
   }
+
+  //  currently Selected Product 
+  const selectedProduct = products.find((p) => p.id === selectedProductId);
 
   useEffect(() => {
     loadProducts();
@@ -226,24 +234,24 @@ function ManagementTable() {
     <div>
       <Table columns={activeColumns} rows={rows} />
 
-      {isDeleteOpen && (
+      {isDeleteOpen && selectedProduct &&(
         <form onSubmit={DeleteProduct}>
           <PopUp
             text="Delete"
             height="262px"
-            Title="Delete Product"
+            Title={`Delete ${selectedProduct.Product_name}`}
             Instruction="This removes product and stock details"
             hidepopUp={closeDeletePopup}
           />
         </form>
       )}
 
-      {isEditOpen && (
+      {isEditOpen && selectedProduct &&(
         <form onSubmit={handleSaveEdit}>
           <PopUp
             text="Save Changes"
             height="441px"
-            Title="Edit Product"
+            Title={`Edit ${selectedProduct.Product_name}`}
             Instruction="Enter the product details to update its inventory."
             hidepopUp={closeEditPopup}
           >

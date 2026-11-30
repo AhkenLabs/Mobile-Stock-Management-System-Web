@@ -5,14 +5,15 @@
     "Initial_Stock": 9,
     "Price": "99",
     "Status": "In Stock",
-    "Current_Stock": 9
+    "Current_Stock": 8
   },
   {
     "id": "8c00b649-749e-4408-8bed-3a975afa13e4",
     "Product_name": "phone",
-    "Initial_Stock": "2",
+    "Initial_Stock": 2,
     "Price": "12",
-    "Status": "Low Stock"
+    "Status": "Low Stock",
+    "Current_Stock": 2
   },
   {
     "id": "648c126f-1106-4b15-b598-550110b298e4",

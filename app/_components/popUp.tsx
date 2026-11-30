@@ -44,7 +44,7 @@ function PopUp({ height = "auto", children, Title, Instruction, text,hidepopUp }
 
         <Button
           type="submit"
-          width="w-[160px]"
+          width="w-[170px]"
           text={text}
           HoverbackgroundColor="hover:bg-[#03991C]"
           HoverborderColour="hover:border-[#03991C]"

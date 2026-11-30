@@ -2,6 +2,7 @@
 
 import React, { ChangeEvent, useEffect, useState } from "react";
 import Table, { Columnsprops, Rowprops } from "./table";
+import StockBadge from "./StockBadge";
 
 
 interface JsonProduct {
@@ -53,8 +54,37 @@ function getCellValue(
     case "Price":
       return Number(item.Price).toLocaleString("en-US");
 
-    case "Status":
-      return item.Status ?? "Active";
+    case "Status": {
+  const status = item.Status ?? "In Stock";
+  const styles =
+    status === "Out of Stock"
+      ? {
+          backgroundColour: "bg-[#DB838333]",
+          borderColour: "border-[#E42323]",
+          textColour: "text-[#CB0000D6]",
+        }
+      : status === "Low Stock"
+        ? {
+             backgroundColour: "bg-[#EEF60033]",
+          borderColour: "border-[#E42323]",
+          textColour: "text-[#E42323]",
+          }
+        : {
+            backgroundColour: "bg-[#0DFF3633]",
+          borderColour: "border-[#03991C]",
+          textColour: "text-[#03991C]",
+          };
+
+  return (
+    <div className="flex justify-center items-center">
+    <StockBadge
+      text={status}
+      borderColour={styles.borderColour}
+      backgroundColour={styles.backgroundColour}
+      textColour={styles.textColour}
+    /></div>
+  );
+}
 
     default:
       return null;

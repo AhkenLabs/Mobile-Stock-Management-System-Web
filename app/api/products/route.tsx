@@ -56,7 +56,7 @@ export async function POST(request: Request) {
         : initialQty;
 
     const derivedStatus = getStockStatus(currentQty);
-  
+
     if (
       !product.Product_name ||
       product.Initial_Stock === undefined ||
@@ -140,11 +140,13 @@ export async function PUT(request: Request) {
 
     const existingProduct = products[index];
 
+    // Updated Name
     const updatedName =
       body.Product_name !== undefined && body.Product_name.trim() !== ""
         ? body.Product_name.trim()
         : String(existingProduct.Product_name ?? "");
 
+    // Updated Initial Count
     // declered prev_initial and current to existing product's initial and current count change that into number if it's a string
     const prevInitial = Number(existingProduct.Initial_Stock ?? 0);
     const prevCurrent = Number(existingProduct.Current_Stock ?? prevInitial);
@@ -159,8 +161,15 @@ export async function PUT(request: Request) {
     const nextStock = prevCurrent + addedStock;
 
     const updatedInitial = hasStockInput ? nextStock : prevInitial;
-    const updatedCurrent = nextStock;
 
+    let updatedCurrent;
+    if (body.Current_Stock == undefined) {
+      updatedCurrent = nextStock;
+    } else {
+      updatedCurrent = body.Current_Stock;
+    }
+
+    // updated Price
     const hasNewPrice =
       body.Price !== undefined &&
       body.Price !== null &&
@@ -168,6 +177,7 @@ export async function PUT(request: Request) {
 
     const updatedPrice = hasNewPrice ? body.Price : existingProduct.Price;
 
+    // Updated Status
     const updatedStatus =
       body.Status && body.Status.trim() !== ""
         ? body.Status
