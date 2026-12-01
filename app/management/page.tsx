@@ -5,6 +5,9 @@ import DashboardShell from "../_components/DashboardShell";
 import InputBox from "../_components/inputbox";
 import Table from "../_components/table";
 import Managementtable from "../_components/managementtable";
+import { getUserRole } from "@/lib/role";
+
+const role = await getUserRole();
 
 // Add new product button default stage
 const isclicked = false;
@@ -66,6 +69,7 @@ const Page = () => {
   return (
     <div className="bg-[#6155F508]">
       <DashboardShell
+        role={role}
         title="Product Management Dashboard"
         instruction="Add, Edit and Delete Products."
         buttonText="Add New Product +"
