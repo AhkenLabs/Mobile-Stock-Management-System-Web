@@ -2,7 +2,6 @@
 
 import React from "react";
 import NavigationButton from "./naviagationButton";
-import AdminButton from "./adminButton";
 
 interface NavigationBarProps {
   width?: "45px" | "267px";
@@ -26,11 +25,11 @@ function NavigationBar({
         border-[0.5px] border-[#6155F580]
       `}
     >
-      <ul className="flex flex-col gap-2.5">
-        <li className="flex justify-center">
+      <ul className="flex flex-col gap-3">
+        <li className="flex justify-center w-auto">
           <img src="/logo.png" alt="Logo" className="h-9 w-9" />
-          <h3>Mobile Stock Manager</h3>
         </li>
+        <div className="flex flex-col gap-2.5">
         <li>
           <NavigationButton
             image="/Dashboard.png"
@@ -57,6 +56,7 @@ function NavigationBar({
             link="/products"
           />
         </li>
+        </div>
       </ul>
     </nav>
   );

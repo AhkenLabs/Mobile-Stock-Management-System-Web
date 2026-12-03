@@ -1,7 +1,6 @@
 
 import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
-import DashboardShell from "./_components/DashboardShell";
 import "./globals.css";
 
 const poppins = Poppins({

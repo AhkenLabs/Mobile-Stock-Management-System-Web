@@ -63,7 +63,7 @@ function DashboardShell({
 
           {/* search bar was here */}
            <li className=" ml-auto flex justify-center">
-                    <AdminButton text={role === "admin" ? "Admin" : "Staff"} width="161px" />
+                    <AdminButton image="./admin.png" text={role === "admin" ? "Admin" : "Staff"} width="161px" />
                   </li>
         </div>
 

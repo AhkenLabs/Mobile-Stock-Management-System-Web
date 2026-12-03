@@ -44,7 +44,7 @@ function NavigationButton({
       <img src={image} alt="" className="w-5 h-5" />
       {width === "267px" && text && (
         <span
-          className={`w-27.5 h-6 flex items-center opacity-100 font-['Poppins'] font-medium text-[16px] leading-none tracking-normal align-middle ${
+          className={`w-27.5 h-6 flex items-center opacity-100 font-medium text-[16px] leading-none tracking-normal align-middle ${
             isActive
               ? "text-[#6155F5]"
               : "text-[#050135BD] group-hover:text-[#6155F5]"

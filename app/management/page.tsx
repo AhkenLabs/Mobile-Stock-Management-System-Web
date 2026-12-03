@@ -1,5 +1,5 @@
 "use client";
-import { ChangeEvent, FormEvent, useState } from "react";
+import { ChangeEvent, FormEvent, Suspense, useState } from "react";
 import PopUp from "../_components/popUp";
 import DashboardShell from "../_components/DashboardShell";
 import InputBox from "../_components/inputbox";
@@ -7,12 +7,11 @@ import Table from "../_components/table";
 import Managementtable from "../_components/managementtable";
 import { getUserRole } from "@/lib/role";
 
-const role = await getUserRole();
-
 // Add new product button default stage
 const isclicked = false;
 
-const Page = () => {
+const Page = async () => {
+  const role = await getUserRole();
   // pop-up function
   const [popUp, setPopup] = useState(isclicked);
   function handleToggle() {
@@ -68,6 +67,7 @@ const Page = () => {
 
   return (
     <div className="bg-[#6155F508]">
+       <Suspense fallback={<div className="p-6">Loading dashboard...</div>}>
       <DashboardShell
         role={role}
         title="Product Management Dashboard"
@@ -122,6 +122,7 @@ const Page = () => {
           </form>
         )}
       </DashboardShell>
+      </Suspense>
     </div>
   );
 };
