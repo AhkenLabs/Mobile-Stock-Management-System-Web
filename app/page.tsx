@@ -4,6 +4,27 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import InputBox from "../app/_components/inputbox";
 import Button from "../app/_components/button";
+import { signInWithEmailAndPassword } from "firebase/auth";
+import { auth } from "@/lib/firebase";
+import { fetchUserRole } from "@/lib/firebase-role";
+
+// sending the user ID to cookie
+async function syncRoleAfterLogin(uid: string) {
+   const role = await fetchUserRole(uid);
+
+      const response = await fetch("/api/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ role }),
+      });
+      
+      if (!response.ok) {
+       throw new Error("Failed to sync role after login.");
+  }
+      return role;
+};
 
 const SignIn = () => {
   const router = useRouter();
@@ -12,6 +33,7 @@ const SignIn = () => {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
+  // handling the form submission
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     setError("");
@@ -34,21 +56,11 @@ const SignIn = () => {
     setLoading(true);
 
     try {
-      const response = await fetch("/api/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ email: trimmedEmail, password }),
-      });
 
-      const data = await response.json();
-
-      if (!response.ok) {
-        setError(data?.error ?? "Invalid Password or Email");
-        setLoading(false);
-        return;
-      }
+      // sign in the user with Firebase Authentication
+      const result = await signInWithEmailAndPassword(auth, trimmedEmail, password);
+      // send the user ID to the backend to set the cookie
+      await syncRoleAfterLogin(result.user.uid);
 
       router.push("/home");
       router.refresh();
