@@ -8,6 +8,9 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   backgroundColor?: string; 
   borderColour?: string; 
   textColour?: string; 
+  HoverbackgroundColor?: string; 
+  HoverborderColour?: string; 
+  Height?:string;
 }
 
 
@@ -18,7 +21,10 @@ function Button({
   width = 'w-full',
   backgroundColor = 'bg-[#6155F5]',
   borderColour = 'border-[#6155F5]',
+  HoverbackgroundColor = 'hover:bg-[#402bb5]',
+  HoverborderColour = 'hover:border-[#402bb5]',
   textColour = 'text-white',
+  Height = "h-10.5",
   ...props
 }: ButtonProps) {
   return (
@@ -26,13 +32,14 @@ function Button({
       type={type}
       className={`
         ${width}
-        h-10.5
+        ${Height}
         ${textColour}
         ${backgroundColor}
         ${borderColour}
-        hover:bg-[#402bb5]
-        hover:border-[#402bb5]
-        // border border-[#6155F5]
+       ${HoverbackgroundColor}
+       ${HoverborderColour} 
+        border
+        transition-transform duration-150 hover:scale-[1.02] active:scale-95
         rounded-[10px]
         px-7
         py-2

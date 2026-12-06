@@ -1,18 +1,29 @@
-import React from "react";
+import React, { Suspense } from "react";
+import { getUserRole } from "@/lib/cookie";
 import DashboardShell from "../_components/DashboardShell";
+import SalesPageTable from "../_components/SalesPageTable";
 
-const Page = () => {
+async function Content() {
+  const role = await getUserRole();
+  return (
+    <DashboardShell
+      role={role}
+      title="Sales Dashboard"
+      instruction="Manage product sales, returns and stock levels."
+    >
+      <SalesPageTable />
+    </DashboardShell>
+  );
+}
+
+function Page() {
   return (
     <div className="bg-[#6155F508]">
-       <DashboardShell
-        title="Sales Dashboard"
-        instruction="Manage product sales, returns and stock levels."
-      >
-        <h1>TABLE</h1>
-      </DashboardShell>
+      <Suspense fallback={<div className="p-6">Loading dashboard...</div>}>
+        <Content />
+      </Suspense>
     </div>
   );
-};
+}
 
 export default Page;
-

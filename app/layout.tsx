@@ -15,6 +15,7 @@ export const metadata: Metadata = {
   description: "A mobile stock management system built with Next.js 13, TypeScript, and Tailwind CSS.",
 };
 
+
 export default function RootLayout({
   children,
 }: {

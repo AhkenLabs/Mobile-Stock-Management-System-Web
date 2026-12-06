@@ -5,11 +5,12 @@ import Logout from "./logout"
 
 interface AdminButtonProps {
     text?: string;
+    image: string;
     width?: '45px' | '161px'; //Navigation bar open(admin button width will be 161px) | closed(45px)
     initialOpen?: boolean; //log out pop-up
 }
 
-function AdminButton({ text = "Admin", width = "45px",initialOpen = false }: AdminButtonProps){
+function AdminButton({ text = "Admin", width = "45px",initialOpen = false,image }: AdminButtonProps){
   const [isOpen,setOpen] = useState(initialOpen) //log out pop-up
   const isExpanded=width=='161px'; //Navigation bar open(admin button width will be 161px)
 
@@ -20,8 +21,9 @@ function AdminButton({ text = "Admin", width = "45px",initialOpen = false }: Adm
 `}
         aria-label={text || "Navigation"}>
         <img 
-        src="/Admin.png" alt=""
-        className="w-5 h-5"/>
+        src={image} alt=""
+        className="w-5 h-5 rounded-[25px] hover:bg-[#cfd0d2]"/>
+        
         {isExpanded && text &&(
             <p className="font-medium text-[16px] leading-none tracking-normal text-[#050135BD] truncate">{text}</p>
 )}

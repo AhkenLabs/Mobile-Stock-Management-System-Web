@@ -1,23 +1,29 @@
 "use client";
-import React from "react";
-import page from "../app/page";
+
+import React, { useState } from "react";
+import { useRouter } from "next/navigation";
 import InputBox from "../app/_components/inputbox";
 import Button from "../app/_components/button";
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { signInWithEmailAndPassword } from "firebase/auth";
+import { auth } from "@/lib/firebase";
+import { fetchUserRole } from "@/lib/firebase-role";
 
-// dummy data for user authentication
-const user = {
-  role: {
-    staff: {
-      email: "asmaIqbal@gmail.com",
-      password: "1234asma",
-    },
-    admin: {
-      email: "john@gmail.com",
-      password: "5678john",
-    },
-  },
+// sending the user ID to cookie
+async function syncRoleAfterLogin(uid: string) {
+   const role = await fetchUserRole(uid);
+
+      const response = await fetch("/api/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ role }),
+      });
+      
+      if (!response.ok) {
+       throw new Error("Failed to sync role after login.");
+  }
+      return role;
 };
 
 const SignIn = () => {
@@ -25,30 +31,48 @@ const SignIn = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (event: React.FormEvent) => {
+  // handling the form submission
+  const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
+    setError("");
 
-    const { staff, admin } = user.role;
-    if (email === "" && password === "") {
+    const trimmedEmail = email.trim();
+
+    if (!trimmedEmail && !password) {
       setError("Password and Email are required");
-    } else if ((email === admin.email || staff.email) && password === "") {
-      setError("Password is required");
-    } else if  (email === "" && (password === admin.password||staff.password)){
+      return;
+    }
+    if (!trimmedEmail) {
       setError("Email is required");
-    } else if (email === admin.email && password === admin.password) {
+      return;
+    }
+    if (!password) {
+      setError("Password is required");
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+
+      // sign in the user with Firebase Authentication
+      const result = await signInWithEmailAndPassword(auth, trimmedEmail, password);
+      // send the user ID to the backend to set the cookie
+      await syncRoleAfterLogin(result.user.uid);
+
       router.push("/home");
-    } else if (email === staff.email && password === staff.password) {
-      router.push("/home");
-    } else {
-      setError("Invalid Password or Email");
+      router.refresh();
+    } catch {
+      setError("Login failed. Please try again.");
+      setLoading(false);
     }
   };
 
   return (
     <div className="min-h-screen w-full flex items-center justify-center bg-[url('/Back-ground.png')]">
       <div className="w-162.5 h-145 rounded-[40px] shadow-[0px_4px_4px_0px_rgba(0,0,0,0.25)] bg-[#FFFFFF] flex flex-col items-center justify-center">
-
         <img src="/logo.png" alt="Logo" className="w-25 h-25 mb-5.5" />
         <p className="text-[32px] font-semibold text-[#050135] mb-5.5">
           Welcome Back
@@ -83,10 +107,9 @@ const SignIn = () => {
           <Button
             type="submit"
             width="w-[400px]"
-            text="Sign In"
+            text={loading ? "Signing In..." : "Sign In"}
           />
         </form>
-
       </div>
     </div>
   );

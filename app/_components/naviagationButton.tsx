@@ -31,6 +31,7 @@ function NavigationButton({
         rounded-[10px]
         flex items-center justify-center
         top-35.25 left-1.75 opacity-100
+        transition-transform duration-150 hover:scale-[1.02] active:scale-95
         gap-9
         cursor-pointer
         ${
@@ -43,7 +44,7 @@ function NavigationButton({
       <img src={image} alt="" className="w-5 h-5" />
       {width === "267px" && text && (
         <span
-          className={`w-27.5 h-6 flex items-center opacity-100 font-['Poppins'] font-medium text-[16px] leading-none tracking-normal align-middle ${
+          className={`w-27.5 h-6 flex items-center opacity-100 font-medium text-[16px] leading-none tracking-normal align-middle ${
             isActive
               ? "text-[#6155F5]"
               : "text-[#050135BD] group-hover:text-[#6155F5]"
